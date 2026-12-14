@@ -2,27 +2,38 @@
 // ==========================
 // 📱 Fonnte WhatsApp Sender
 // ==========================
-function sendWA($target, $message)
-{
-    $token = "5fUGg8xkha8rnr6EoM33"; // token dari Fonnte
+function sendWA($target, $message) {
+    $token = "8ZgizG5CdEQbc65mE6rS"; // Token Anda
+
     $curl = curl_init();
-    curl_setopt_array($curl, [
-        CURLOPT_URL => "https://api.fonnte.com/send",
+    curl_setopt_array($curl, array(
+        CURLOPT_URL => 'https://api.fonnte.com/send',
         CURLOPT_RETURNTRANSFER => true,
-        CURLOPT_POST => true,
-        CURLOPT_POSTFIELDS => [
+        CURLOPT_ENCODING => '',
+        CURLOPT_MAXREDIRS => 10,
+        CURLOPT_TIMEOUT => 0,
+        CURLOPT_FOLLOWLOCATION => true,
+        CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
+        CURLOPT_CUSTOMREQUEST => 'POST',
+        CURLOPT_POSTFIELDS => array(
             'target' => $target,
-            'message' => $message
-        ],
-        CURLOPT_HTTPHEADER => [
-            "Authorization: $token"
-        ]
-    ]);
+            'message' => $message,
+            'countryCode' => '62', // Tambahkan kode negara default
+        ),
+        CURLOPT_HTTPHEADER => array(
+            "Authorization: $token" 
+        ),
+    ));
+
     $response = curl_exec($curl);
+    if (curl_errno($curl)) {
+        $error_msg = curl_error($curl);
+        curl_close($curl);
+        return json_encode(["status" => false, "reason" => $error_msg]);
+    }
     curl_close($curl);
     return $response;
 }
-
 // ========================================================
 // Jalankan hanya jika file ini diakses langsung (POST API)
 // ========================================================

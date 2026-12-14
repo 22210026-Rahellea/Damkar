@@ -189,6 +189,7 @@ include 'sidebar.php';
                                                     <option disabled>──────────────</option>
 
                                                     <!-- Pilihan regu lain -->
+                                                     <option value="kantor">KANTOR</option>
                                                     <option value="10">Regu 10</option>
                                                     <option value="20">Regu 20</option>
                                                     <option value="30">Regu 30</option>
@@ -268,6 +269,7 @@ include 'sidebar.php';
                             <label for="pilih_regu">Pilih Regu</label>
                             <select id="pilih_regu" name="regu" class="form-select" required>
                                 <option value="" disabled selected>Regu</option>
+                                <option value="kantor">KANTOR</option>
                                 <option value="10">Regu 10</option>
                                 <option value="20">Regu 20</option>
                                 <option value="30">Regu 30</option>

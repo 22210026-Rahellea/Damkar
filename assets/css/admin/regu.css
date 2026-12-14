@@ -106,24 +106,24 @@ form button,
 .table-responsive th,
 td,
 tr {
-    background: linear-gradient(90deg, #b30000, #ff3333);
+        background: linear-gradient(90deg, #0080b3, #0e67b169);
     color: #fff;
 }
 
 .daftar tr {
-    background: linear-gradient(90deg, #b30000, #ff3333);
+        background: linear-gradient(90deg, #0080b3, #0e67b169);
 }
 
 .daftar td:first-child {
     color: #ff4d4d;
     font-weight: 700;
-    background: linear-gradient(90deg, #b30000, #ff3333);
+        background: linear-gradient(90deg, #0080b3, #0e67b169);
 }
 
 
 .table-responsive {
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-    background: linear-gradient(90deg, #b30000, #ff3333);
+        background: linear-gradient(90deg, #0080b3, #0e67b169);
 }
 
 .badge.bg-warning {

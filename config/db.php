@@ -4,7 +4,7 @@ date_default_timezone_set('Asia/Makassar');
 $host = 'localhost';
 $db   = 'damkar_scheduler';
 $user = 'root';
-$pass = ''; // Ganti dengan password Anda
+$pass =  '';// Ganti dengan password Anda
 $charset = 'utf8mb4';
 
 $dsn = "mysql:host=$host;dbname=$db;charset=$charset";

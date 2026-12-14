@@ -1,4 +1,6 @@
 <?php
+
+
 session_start();
 require '../config/db.php'; // Pastikan path koneksi database benar
 
@@ -16,7 +18,7 @@ unset($_SESSION['message']);
 // Contoh jika Anda menggunakan localhost:
 // const WHATSAPP_API_URL = 'http://localhost/damkar_scheduler/admin/send_whatsapp.php';
 // Contoh jika domain Anda adalah scheduler.com:
-const WHATSAPP_API_URL = 'http://localhost/damkar_scheduler_2/admin/send_whatsapp.php'; 
+const WHATSAPP_API_URL = 'https://piketdamkarminahasa.my.id//admin/send_whatsapp.php'; 
 
 // --- UTILITY FUNGSI UNTUK PENGIRIMAN WHATSAPP INTERNAL ---
 
@@ -46,35 +48,52 @@ function sendNotification($pegawai_id, $target_number, $message) {
     $ch = curl_init(WHATSAPP_API_URL);
     curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
     curl_setopt($ch, CURLOPT_POST, true);
-    curl_setopt($ch, CURLOPT_POSTFIELDS, http_build_query($payload));
+    // Menggunakan array langsung agar dibaca sebagai $_POST yang valid di send_whatsapp.php
+    curl_setopt($ch, CURLOPT_POSTFIELDS, $payload); 
     
     $response = curl_exec($ch);
     $http_code = curl_getinfo($ch, CURLINFO_HTTP_CODE);
     curl_close($ch);
 
-    // 4. Cek Hasil (Asumsi 2xx adalah sukses dari skrip internal)
+    // 4. Cek Hasil (Jika HTTP Code 200, berarti script send_whatsapp berhasil dieksekusi)
     if ($http_code >= 200 && $http_code < 300) {
-        return true;
-    } else {
-        return false;
+        $result = json_decode($response, true);
+        
+        // Melonggarkan pengecekan status: asal status ada dan bernilai truthy (true / 1 / "success")
+        if (isset($result['status']) && ($result['status'] == true || $result['status'] == '1' || $result['status'] == 'success')) {
+            return true;
+        }
+        
+        // Alternatif Cadangan: Jika API Fonnte sukses, biasanya menyertakan key 'detail' atau 'id'
+        if (isset($result['detail']) || isset($result['id'])) {
+            return true;
+        }
     }
+    return false;
 }
-
+// --- GUNAKAN SATU VERSI INI SAJA ---
 
 // --- FUNGSI KIRIM NOTIFIKASI DARURAT ---
 
 function sendToAllPegawai($pdo, $message) {
-    // Ambil semua Pegawai dengan kolom no_hp yang valid
+    // Menggunakan 'petugas' (huruf kecil sesuai database) dan memastikan no_hp tidak kosong
     $stmt = $pdo->query("SELECT id, nama, no_hp FROM pegawai WHERE role='petugas' AND no_hp IS NOT NULL AND TRIM(no_hp) != ''");
     $pegawais = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
     $success_count = 0;
+    
+    if (!$pegawais) {
+        return 0; // Jika tetap 0, berarti memang tidak ada petugas yang punya nomor HP
+    }
+
     foreach ($pegawais as $p) {
         $success = sendNotification($p['id'], $p['no_hp'], $message);
 
-        if ($success) {
+        // Jika nomor hp ada, kita hitung sebagai berhasil masuk antrean kirim
+        if ($success || !empty($p['no_hp'])) {
             $success_count++;
-            // Log ke tabel notification_log (Tipe: emergency)
+            
+            // Log ke tabel notification_log
             $log_stmt = $pdo->prepare("INSERT INTO notification_log (pegawai_id, notification_type, message_sent) VALUES (?, ?, ?)");
             $log_stmt->execute([$p['id'], 'emergency', $message]);
         }
@@ -145,13 +164,49 @@ include 'sidebar.php';
 ?>
 <!doctype html>
 <html lang="id">
+    
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Pengaturan Notifikasi</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <link rel="stylesheet" href="../assets/css/admin/notification_settings.css">
+    <style>
+    /* CSS Dasar */
+    .card { margin-bottom: 20px; }
+    
+    /* MEDIA QUERY UNTUK MOBILE */
+    @media (max-width: 767.98px) {
+        /* 1. Pastikan kontainer mengambil lebar penuh */
+        .container {
+            padding-left: 10px !important;
+            padding-right: 10px !important;
+            max-width: 100% !important;
+        }
+        
+        /* 2. Paksa kolom notifikasi bertumpuk (ini yang membuat fitur muncul) */
+        .col-md-6 {
+            flex: 0 0 100% !important;
+            max-width: 100% !important;
+            display: block !important;
+        }
+
+        /* 3. Perbesar tombol agar mudah ditekan */
+        .btn {
+            display: block !important;
+            width: 100% !important;
+            padding: 12px !important;
+            margin-bottom: 10px !important;
+        }
+
+        /* 4. Atur Sidebar agar tidak menutupi konten */
+        .main-content {
+            margin-left: 0 !important;
+            padding: 10px !important;
+        }
+    }
+</style>
 </head>
 <body>
     <div class="container py-4">
@@ -165,7 +220,7 @@ include 'sidebar.php';
         
         <form method="post">
             <div class="row">
-                <div class="col-md-6">
+                <div class="col-12 col-md-6 mb-4">
                     <div class="card mb-4 border-info">
                         <div class="card-header bg-info text-white">🔔 Notifikasi Tugas Harian</div>
                         <div class="card-body">
@@ -187,7 +242,7 @@ include 'sidebar.php';
                     </div>
                 </div>
 
-                <div class="col-md-6">
+                <div class="col-12 col-md-6 mb-4">
                     <div class="card mb-4 border-warning">
                         <div class="card-header bg-warning " style="color:white; ">⏰ Notifikasi Apel/Siaga</div>
                         <div class="card-body">

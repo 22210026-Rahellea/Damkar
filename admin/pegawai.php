@@ -317,6 +317,7 @@ include 'sidebar.php';
                 <option value="">-- Pilih Tugas --</option>
                 <?php
                 $tugasList = [
+                  "KEPALA DINAS",
                   "Perwira jaga",
                   "Pendamping",
                   "Danton",
@@ -327,7 +328,8 @@ include 'sidebar.php';
                   "Listrik/Selang",
                   "Danru/Operator",
                   "Nozzle/Selang",
-                  "Nozzle"
+                  "Nozzle",
+                  "Operator Mobil Komando",
                 ];
                 foreach ($tugasList as $tg) {
                   echo "<option value='" . htmlspecialchars($tg, ENT_QUOTES) . "'>$tg</option>";
@@ -448,6 +450,7 @@ include 'sidebar.php';
                 <option value="">-- Pilih Tugas --</option>
                 <?php
                 $tugasList = [
+                  "KEPALA DINAS",
                   "Perwira jaga",
                   "Pendamping",
                   "Danton",
@@ -458,7 +461,8 @@ include 'sidebar.php';
                   "Listrik/Selang",
                   "Danru/Operator",
                   "Nozzle/Selang",
-                  "Nozzle"
+                  "Nozzle",
+                  "Operator Mobil Komando",
                 ];
                 foreach ($tugasList as $tg) {
                   $selected = (($edit_data['tugas'] ?? '') == $tg) ? 'selected' : '';

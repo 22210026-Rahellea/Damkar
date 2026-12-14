@@ -15,7 +15,7 @@ body {
    🔴 JUDUL & CONTAINER
    ============================== */
 .container {
-    background: linear-gradient(90deg, #ff1a1a, #ff5c00);
+    background: linear-gradient(90deg, #0080b3, #01142469);
     border-radius: 14px;
     padding: 30px;
     box-shadow: 0 3px 15px rgba(0, 0, 0, 0.1);
@@ -57,7 +57,7 @@ h3 {
    🧾 TABEL
    ============================== */
 .table {
-    background: linear-gradient(90deg, #ff1a1a, #ff5c00);
+    background: linear-gradient(90deg, #0080b3, #0e67b169);
     border-radius: 10px;
     overflow: hidden;
     border: 1px solid #ddd;
@@ -76,7 +76,7 @@ h3 {
     vertical-align: middle;
     padding: 10px 8px;
     color: #ffffff;
-    background: linear-gradient(90deg, #ff1a1a, #ff5c00);
+    background: linear-gradient(90deg, #0080b3, #0e67b169);
 }
 
 .table-hover tbody tr:hover {

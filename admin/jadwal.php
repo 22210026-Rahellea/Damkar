@@ -1,5 +1,8 @@
 <?php
 session_start();
+ini_set('display_errors', 1);
+ini_set('display_startup_errors', 1);
+error_reporting(E_ALL);
 require '../config/db.php'; // Pastikan file ini mendefinisikan koneksi PDO sebagai $pdo
 
 // Cek autentikasi & role admin
@@ -36,6 +39,7 @@ $pegawais = array_values($pegawais);
 $available_periods = $pdo->query("SELECT DISTINCT DATE_FORMAT(tanggal, '%Y-%m') AS period, YEAR(tanggal) AS year, MONTH(tanggal) AS month FROM jadwal ORDER BY year DESC, month DESC")->fetchAll(PDO::FETCH_ASSOC);
 
 // --- HANDLE FILTER ---
+// --- HANDLE FILTER ---
 $filter_period = $_GET['filter_period'] ?? '';
 $filter_peleton = $_GET['filter_peleton'] ?? '';
 $filter_regu = $_GET['filter_regu'] ?? '';
@@ -45,49 +49,49 @@ $filter_status = $_GET['filter_status'] ?? '';
 $where_clauses = [];
 $params = [];
 
-if ($filter_period && preg_match('/^\d{4}-\d{2}$/', $filter_period)) {
-    $year = substr($filter_period, 0, 4);
-    $month = substr($filter_period, 5, 2);
-    $where_clauses[] = "DATE_FORMAT(j.tanggal, '%Y-%m') = ?";
-    $params[] = $filter_period;
+// TAMBAHKAN KODE DI BAWAH INI (Satu paket filter dengan COLLATE):
+if (!empty($filter_period)) {
+    $where_clauses[] = "DATE_FORMAT(j.tanggal, '%Y-%m') = :filter_period COLLATE utf8mb4_unicode_ci";
+    $params[':filter_period'] = $filter_period;
 }
-if ($filter_peleton) {
-    $where_clauses[] = "j.peleton_id = ?";
-    $params[] = $filter_peleton;
+if (!empty($filter_peleton)) {
+    // Jika peleton_id di database berupa angka/ID, hapus teks 'COLLATE utf8mb4_unicode_ci' di bawah ini
+    $where_clauses[] = "j.peleton_id = :filter_peleton COLLATE utf8mb4_unicode_ci";
+    $params[':filter_peleton'] = $filter_peleton;
 }
-if ($filter_regu) {
-    $where_clauses[] = "j.regu_id = ?";
-    $params[] = $filter_regu;
+if (!empty($filter_regu)) {
+    $where_clauses[] = "j.regu_id = :filter_regu COLLATE utf8mb4_unicode_ci";
+    $params[':filter_regu'] = $filter_regu;
 }
-if ($filter_pos) {
-    $where_clauses[] = "j.pos_id = ?";
-    $params[] = $filter_pos;
+if (!empty($filter_pos)) {
+    $where_clauses[] = "j.pos_id = :filter_pos COLLATE utf8mb4_unicode_ci";
+    $params[':filter_pos'] = $filter_pos;
 }
-if ($filter_status) {
-    $where_clauses[] = "j.status = ?";
-    $params[] = $filter_status;
+if (!empty($filter_status)) {
+    $where_clauses[] = "j.status = :filter_status COLLATE utf8mb4_unicode_ci";
+    $params[':filter_status'] = $filter_status;
 }
 
-$where_sql = !empty($where_clauses) ? 'WHERE ' . implode(' AND ', $where_clauses) : '';
-$query = "
-    SELECT 
-        j.*, 
-        p.nama as pegawai, 
-        pos.nama as posnama, 
-        r.nama as regu, 
-        pel.nama as peleton 
-    FROM jadwal j 
-    LEFT JOIN pegawai p ON j.pegawai_id = p.id 
-    LEFT JOIN pos ON j.pos_id = pos.id 
-    LEFT JOIN regu r ON j.regu_id = r.id 
-    LEFT JOIN peleton pel ON j.peleton_id = pel.id 
-    $where_sql 
-    ORDER BY j.tanggal ASC, pel.nama, r.nama 
-    LIMIT 1000";
+// --- QUERY UTAMA JADWAL ---
+$query = "SELECT j.*, p.nama as pegawai, pos.nama as posnama, r.nama as regu, pel.nama as peleton 
+          FROM jadwal j 
+          LEFT JOIN pegawai p ON j.pegawai_id = p.id 
+          LEFT JOIN pos ON j.pos_id = pos.id 
+          LEFT JOIN regu r ON j.regu_id = r.id 
+          LEFT JOIN peleton pel ON j.peleton_id = pel.id";
+
+// Gabungkan jika array filter tidak kosong
+if (count($where_clauses) > 0) {
+    $query .= " WHERE " . implode(" AND ", $where_clauses);
+}
+
+// Tambahkan pengurutan (ORDER BY) hanya SATU KALI di paling akhir
+$query .= " ORDER BY j.tanggal DESC, j.id DESC LIMIT 1000";
+
+// Proses Eksekusi Aman (Baris 91 Anda)
 $stmt = $pdo->prepare($query);
 $stmt->execute($params);
 $jadwals = $stmt->fetchAll(PDO::FETCH_ASSOC);
-
 // =======================================================
 // 🧬 FUNGSI UTAMA GENETIC ALGORITHM (GA) 🧬
 // =======================================================
@@ -632,7 +636,7 @@ include 'sidebar.php';
                     </div>
                     <div class="modal-body">
                         <p>Tanggal: <b><?= htmlspecialchars($edit_data['tanggal'] ?? '') ?></b> | Pos: <b><?= htmlspecialchars($edit_data['posnama'] ?? '') ?></b></p>
-                        <div class="mb-3">
+                         <div class="mb-3">
                             <label for="pegawai_id" class="form-label">Pegawai Bertugas</label>
                             <select name="pegawai_id" id="pegawai_id" class="form-control">
                                 <option value="">--- Pilih Pegawai ---</option>
